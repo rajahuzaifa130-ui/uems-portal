@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Event Management System (UEMS) - Premium Pro</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Linking External CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navigation Header -->
+    <header>
+        <div class="navbar">
+            <div class="logo" onclick="switchSection('home')">
+                <i class="fa-solid fa-graduation-cap"></i> UEMS Pro
+            </div>
+            <ul class="nav-links">
+                <li><a onclick="switchSection('home')" id="nav-home" class="active">Home</a></li>
+                <li><a onclick="switchSection('events')" id="nav-events">All Events</a></li>
+                <li><a onclick="switchSection('calendar-view')" id="nav-calendar-view">Event Calendar</a></li>
+                <li><a onclick="switchSection('submit-event-section')" id="nav-submit-event-section">Submit Event</a></li>
+                <li><a onclick="switchSection('admin-dash')" id="nav-admin-dash">Admin Panel</a></li>
+                <li class="user-badge" id="auth-status-badge"><i class="fa-solid fa-user-lock"></i> <span id="current-user-display">Student Mode</span></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- ==================== HOME PAGE ==================== -->
+    <div id="section-home" class="app-section active-section">
+        <section class="hero">
+            <div class="hero-content">
+                <div class="api-badge sso"><i class="fa-solid fa-shield-halved"></i> Open Campus Submission Engine Active</div>
+                <br>
+                <div class="event-tag" style="background: var(--secondary-color); color: white;">Featured Big Event</div>
+                <h1>Annual National Tech Hackathon 2026</h1>
+                <p>Join over 500+ developers, innovators, and designers for a 48-hour coding marathon. Powered by secure integrations.</p>
+                <button class="btn-secondary" onclick="viewEventDetail(101, true)">Register For Hackathon Now</button>
+            </div>
+        </section>
+
+        <!-- Dynamic Brand Collaborators Scrolling Section -->
+        <div class="collaborators-marquee-wrapper">
+            <div class="marquee-title">Official Strategic Partners & Collaborators</div>
+            <div class="marquee-container">
+                <div class="marquee-content" id="brand-marquee-content">
+                    <!-- JavaScript will inject dynamic logos here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-counter">
+            <div class="stat-item">
+                <h3>12+</h3>
+                <p>Active Live Events</p>
+            </div>
+            <div class="stat-item">
+                <h3>3,500+</h3>
+                <p>Event Registrations</p>
+            </div>
+            <div class="stat-item">
+                <h3>45+</h3>
+                <p>Department Organizers</p>
+            </div>
+        </div>
+
+        <div class="container">
+            <h2 class="section-title">Happening On Campus</h2>
+            <div class="event-grid" id="featured-events-container"></div>
+        </div>
+    </div>
+
+    <!-- ==================== ALL EVENTS PAGE ==================== -->
+    <div id="section-events" class="app-section">
+        <div class="container">
+            <h2 class="section-title">Explore Campus Events</h2>
+            
+            <div class="filter-container">
+                <input type="text" class="search-input" id="searchBar" placeholder="Search by event title, keyword..." onkeyup="filterEvents()">
+                <select class="filter-select" id="categoryFilter" onchange="filterEvents()">
+                    <option value="all">All Categories</option>
+                    <option value="technical">Technical</option>
+                    <option value="cultural">Cultural</option>
+                    <option value="sports">Sports</option>
+                </select>
+            </div>
+
+            <div class="event-grid" id="all-events-container"></div>
+        </div>
+    </div>
+
+    <!-- ==================== INTERACTIVE CALENDAR PAGE ==================== -->
+    <div id="section-calendar-view" class="app-section">
+        <div class="container">
+            <h2 class="section-title">Academic Event Calendar</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Marked dates par click karein schedule event dekhne ke liye:</p>
+            
+            <div class="calendar-wrapper">
+                <div class="calendar-header">
+                    <h3 id="calendar-month-year">June 2026</h3>
+                </div>
+                <div class="calendar-grid-weekdays">
+                    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                </div>
+                <div class="calendar-grid-days" id="calendar-days-container"></div>
+            </div>
+            
+            <div id="calendar-event-alert" class="detail-card" style="margin-top: 1.5rem; display: none; border-left: 5px solid var(--secondary-color);">
+                <h4><i class="fa-solid fa-bell text-secondary"></i> Event Details on this Date:</h4>
+                <div id="calendar-alert-body" style="margin-top: 0.5rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== OPEN USER EVENT SUBMISSION FORM ==================== -->
+    <div id="section-submit-event-section" class="app-section">
+        <div class="container">
+            <div class="detail-card" style="max-width: 700px; margin: 0 auto;">
+                <h2><i class="fa-solid fa-paper-plane text-primary"></i> Propose a New Campus Event</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Kisi bhi university ka banda yahan se event details submit kar sakta hai. Yeh admin ki approval ke baad live hoga.</p>
+                
+                <form id="public-event-form" onsubmit="handlePublicFormSubmit(event)">
+                    <div class="form-group">
+                        <label>Event Title</label>
+                        <input type="text" class="form-control" id="pub-title" required placeholder="e.g. Inter-University Speed Programming">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea class="form-control" id="pub-desc" rows="3" required placeholder="Event ke baare mein mukammal tafseelat likhein..."></textarea>
+                    </div>
+                    <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" class="form-control" id="pub-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Time</label>
+                            <input type="time" class="form-control" id="pub-time" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Venue Location</label>
+                        <input type="text" class="form-control" id="pub-venue" required placeholder="e.g. Auditorium Hall C">
+                    </div>
+                    <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select class="form-control" id="pub-category">
+                                <option value="technical">Technical</option>
+                                <option value="cultural">Cultural</option>
+                                <option value="sports">Sports</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Registration Fee</label>
+                            <input type="text" class="form-control" id="pub-fee" placeholder="e.g. Free or Rs. 500">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Event Banner Image URL (Optional)</label>
+                        <input type="url" class="form-control" id="pub-img" placeholder="https://example.com/banner.jpg">
+                    </div>
+                    <div class="form-group">
+                        <label>Event Promo Video URL / YouTube Link (Optional)</label>
+                        <input type="url" class="form-control" id="pub-video" placeholder="https://www.youtube.com/watch?v=xxxxxx">
+                    </div>
+                    <button type="submit" class="btn-secondary" style="width: 100%;">Submit Event to Admin for Review</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== EVENT DETAIL PAGE ==================== -->
+    <div id="section-event-detail" class="app-section">
+        <div class="container">
+            <button class="event-btn" style="margin-bottom: 1rem; width: auto; padding: 0.5rem 1rem;" onclick="switchSection('events')">
+                <i class="fa-solid fa-arrow-left"></i> Back to Events
+            </button>
+            <div class="detail-wrapper" id="detail-page-content"></div>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN DASHBOARD ==================== -->
+    <div id="section-admin-dash" class="app-section">
+        <div class="container">
+            <h2 class="section-title">Organizer Management Hub</h2>
+
+            <!-- Login Block -->
+            <div id="admin-login-block" class="detail-card" style="max-width: 400px; margin: 2rem auto;">
+                <h3><i class="fa-solid fa-lock"></i> Admin Authorization</h3>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">Demo Credentials: <b>admin1</b> / <b>pass123</b></p>
+                <form onsubmit="handleAdminLogin(event)">
+                    <div class="form-group"><label>Username</label><input type="text" class="form-control" id="login-user" required></div>
+                    <div class="form-group"><label>Password</label><input type="password" class="form-control" id="login-pass" required></div>
+                    <button type="submit" class="btn-secondary" style="width: 100%;">Login</button>
+                </form>
+            </div>
+            
+            <!-- Admin Panel Inside -->
+            <div id="admin-panel-content" style="display: none;" class="dashboard-layout">
+                <div class="sidebar">
+                    <h4 id="welcome-admin-title">Admin Controls</h4>
+                    <button class="btn-delete" style="width:100%; margin-top: 0.5rem; margin-bottom: 1.5rem;" onclick="handleAdminLogout()">Log Out</button>
+                    <button class="event-btn" style="background:#27ae60; font-size:0.8rem; width:100%;" onclick="downloadAdminExcel()">
+                        <i class="fa-solid fa-file-excel"></i> Export Admin List
+                    </button>
+                    
+                    <!-- Admin Dynamic Collaborator Adder Form -->
+                    <div style="margin-top:2rem; border-top:1px dashed #ddd; padding-top:1rem;">
+                        <h5>Add New Collaborator</h5>
+                        <form onsubmit="handleAddCollaborator(event)" style="margin-top:0.5rem;">
+                            <input type="text" id="brand-name" class="form-control" placeholder="Brand Name" style="margin-bottom:0.4rem; padding:0.4rem;" required>
+                            <input type="url" id="brand-logo" class="form-control" placeholder="Logo Image URL" style="margin-bottom:0.4rem; padding:0.4rem;" required>
+                            <button type="submit" class="event-btn" style="width:100%; font-size:0.75rem; background:#3498db;">Push to Ticker</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="dashboard-content">
+                    <h3>Active Database Feeds (Approval Master Matrix)</h3>
+                    <p style="font-size:0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Bahar ke users ke proposed events aur unke students ki dynamic excel report yahan se nikalein.</p>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Event Title</th>
+                                    <th>Date</th>
+                                    <th>Fee Status</th>
+                                    <th>Status Workflow</th>
+                                    <th>Data Action</th>
+                                    <th>Delete</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-events-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 University Event Management System (UEMS) Pro.</p>
+    </footer>
+
+    <!-- Linking External JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
